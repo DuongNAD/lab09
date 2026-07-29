@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J1.L.P0009 — HKT Book Store Management · Sơ đồ toàn bộ code</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --ink:#14171f; --muted:#5c6472;
+    --line:#dfe3ea; --accent:#3b5bdb; --accent-soft:#e7ecfd;
+    --model:#0b7285; --model-soft:#e0f3f7;
+    --view:#a1690b; --view-soft:#fdf3dd;
+    --ctrl:#5f3dc4; --ctrl-soft:#ede9fd;
+    --svc:#0c8599; --svc-soft:#dff4f8;
+    --repo:#1864ab; --repo-soft:#e2edfa;
+    --main:#2b8a3e; --main-soft:#e3f6e8;
+    --util:#6a6f7a; --util-soft:#eceef1;
+    --warn:#c92a2a; --warn-soft:#fdecec;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1116; --panel:#161a21; --ink:#e7eaf0; --muted:#98a1b0;
+      --line:#262c36; --accent:#8ba4ff; --accent-soft:#1c2340;
+      --model:#4dd4e8; --model-soft:#0e2b31;
+      --view:#f0c453; --view-soft:#332a12;
+      --ctrl:#b39dff; --ctrl-soft:#241d3d;
+      --svc:#4ecbdd; --svc-soft:#0d2b30;
+      --repo:#74a9f0; --repo-soft:#122238;
+      --main:#69db7c; --main-soft:#12301a;
+      --util:#a3aab6; --util-soft:#1d2128;
+      --warn:#ff8787; --warn-soft:#3a1a1a;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+       line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{padding:36px 0 24px;border-bottom:1px solid var(--line);margin-bottom:32px}
+  h1{font-size:30px;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:15px;margin:0}
+  .tagrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .tag{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--accent-soft);
+       color:var(--accent);font-weight:600}
+  h2{font-size:21px;margin:44px 0 4px;letter-spacing:-.01em}
+  h2 .num{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:8px;font-weight:500}
+  h3{font-size:15px;margin:26px 0 10px}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0}
+  .scroll{overflow-x:auto}
+  code,.mono{font-family:var(--mono);font-size:12.5px}
+  code{background:var(--accent-soft);color:var(--accent);padding:1px 5px;border-radius:4px}
+  pre{margin:0;overflow-x:auto;font-family:var(--mono);font-size:12.5px;color:var(--muted);line-height:1.6}
+
+  /* ---- class boxes ---- */
+  .layers{display:grid;gap:12px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:780px){.row2,.row3{grid-template-columns:1fr}}
+  .layer{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+  .layer > .head{padding:10px 16px;font-weight:700;font-size:14px;display:flex;
+                 align-items:center;gap:10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .layer .pkg{font-family:var(--mono);font-size:11px;font-weight:500;opacity:.75;margin-left:auto}
+  .l-main .head{background:var(--main-soft);color:var(--main)}
+  .l-ctrl .head{background:var(--ctrl-soft);color:var(--ctrl)}
+  .l-view .head{background:var(--view-soft);color:var(--view)}
+  .l-svc  .head{background:var(--svc-soft);color:var(--svc)}
+  .l-repo .head{background:var(--repo-soft);color:var(--repo)}
+  .l-model .head{background:var(--model-soft);color:var(--model)}
+  .l-util .head{background:var(--util-soft);color:var(--util)}
+  .members{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:5px 18px;padding:13px 16px}
+  .members.one{grid-template-columns:1fr}
+  .m{font-family:var(--mono);font-size:11.5px;color:var(--muted);display:flex;gap:7px;align-items:baseline}
+  .m b{color:var(--ink);font-weight:600}
+  .m .vis{opacity:.5;width:11px;display:inline-block;flex:none}
+  .arrowdown{text-align:center;color:var(--muted);font-size:12px;line-height:1.4;margin:2px 0;font-family:var(--mono)}
+
+  /* ---- flow steps ---- */
+  .flow{list-style:none;padding:0;margin:0;counter-reset:s}
+  .flow li{position:relative;padding:0 0 22px 42px;counter-increment:s}
+  .flow li:before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;
+    border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;font-family:var(--mono)}
+  .flow li:after{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:1px;background:var(--line)}
+  .flow li:last-child{padding-bottom:0}
+  .flow li:last-child:after{display:none}
+  .flow .t{font-weight:600;font-size:14px}
+  .flow .d{color:var(--muted);font-size:13.5px}
+  .flow .d .mono,.branch .mono{background:var(--accent-soft);color:var(--accent);padding:1px 5px;border-radius:4px}
+
+  /* ---- pipeline ---- */
+  .pipe{display:flex;align-items:stretch;min-width:min-content}
+  .node{flex:1;min-width:132px;border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--panel)}
+  .node .n-t{font-weight:700;font-size:12.5px;margin-bottom:3px}
+  .node .n-s{font-size:11.5px;color:var(--muted);font-family:var(--mono);line-height:1.5}
+  .arrow{flex:none;width:36px;display:flex;align-items:center;justify-content:center;
+         color:var(--muted);font-size:14px;font-family:var(--mono)}
+  .n-main{border-color:var(--main);background:var(--main-soft)}
+  .n-ctrl{border-color:var(--ctrl);background:var(--ctrl-soft)}
+  .n-view{border-color:var(--view);background:var(--view-soft)}
+  .n-svc{border-color:var(--svc);background:var(--svc-soft)}
+  .n-repo{border-color:var(--repo);background:var(--repo-soft)}
+  .n-model{border-color:var(--model);background:var(--model-soft)}
+
+  /* ---- tables ---- */
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;background:var(--bg)}
+  td.mono,th.mono{font-family:var(--mono)}
+  tbody tr:last-child td{border-bottom:none}
+  .num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono)}
+
+  .branch{border-left:2px solid var(--line);padding-left:16px;margin:10px 0 10px 4px;font-size:13.5px;color:var(--muted)}
+  .cond{font-family:var(--mono);font-size:12px;font-weight:600}
+  .yes{color:var(--main)} .no{color:var(--warn)}
+  .note{background:var(--warn-soft);border-left:3px solid var(--warn);
+        border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 0;font-size:13.5px}
+  .note b{color:var(--warn)}
+  .ok{background:var(--main-soft);border-left-color:var(--main)}
+  .ok b{color:var(--main)}
+
+  .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .mi{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel)}
+  .mi .k{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:700}
+  .mi .n{font-weight:600;font-size:13.5px;margin:2px 0}
+  .mi .f{font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+  .toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:18px}
+  .toc a{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+         text-decoration:none;color:var(--ink);font-size:13px;background:var(--panel)}
+  .toc a:hover{border-color:var(--accent);color:var(--accent)}
+  .toc a span{color:var(--muted);font-family:var(--mono);font-size:11px;display:block}
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>HKT Book Store Management</h1>
+  <p class="sub">J1.L.P0009 — Sơ đồ toàn bộ source code, luồng dữ liệu và luồng hoạt động chi tiết</p>
+  <div class="tagrow">
+    <span class="tag">Java SE — Console</span>
+    <span class="tag">Kiến trúc phân tầng (Layered MVC)</span>
+    <span class="tag">9 class · 9 package</span>
+    <span class="tag">Dữ liệu hardcode</span>
+    <span class="tag">Không đọc/ghi file</span>
+  </div>
+  <div class="toc">
+    <a href="#cautruc"><span>01</span>Cấu trúc thư mục</a>
+    <a href="#kientruc"><span>02</span>Kiến trúc &amp; class</a>
+    <a href="#trachnhiem"><span>03</span>Phân chia trách nhiệm</a>
+    <a href="#dataflow"><span>04</span>Luồng dữ liệu</a>
+    <a href="#data"><span>05</span>Dữ liệu hardcode</a>
+    <a href="#khoidong"><span>06</span>Luồng khởi động</a>
+    <a href="#menu"><span>07</span>Vòng lặp menu</a>
+    <a href="#chitiet"><span>08</span>Chi tiết 8 chức năng</a>
+    <a href="#validate"><span>09</span>Bảng validation</a>
+  </div>
+</header>
+
+<!-- ══════════════════ 01 ══════════════════ -->
+<h2 id="cautruc"><span class="num">01</span>Cấu trúc thư mục</h2>
+<p class="lead">Mỗi package một trách nhiệm, mỗi file một nhiệm vụ. Không còn class nào ôm nhiều việc.</p>
+<div class="card">
+<pre>J1.L.P0009/
+├── src/
+│   ├── main/         Main.java          ← điểm vào chương trình
+│   ├── controller/   Controller.java    ← điều phối menu, không tính toán nghiệp vụ
+│   ├── view/         View.java          ← đọc bàn phím + in màn hình
+│   ├── service/      Service.java       ← nghiệp vụ, kiểm tra ràng buộc
+│   ├── repository/   Repository.java    ← kho dữ liệu trong RAM + data hardcode
+│   ├── model/        Book.java
+│   │                 Author.java        ← thực thể dữ liệu
+│   ├── dto/          RequestDTO.java    ← gói dữ liệu nhập gửi xuống Service
+│   │                 ResponseDTO.java   ← kết quả (success + message) trả lên
+│   ├── util/         Validation.java    ← kiểm tra định dạng chuỗi thuần tuý
+│   └── message/      Message.java       ← toàn bộ chuỗi hiển thị
+├── docs/             diagram.html       ← tài liệu này
+├── nbproject/                           ← cấu hình NetBeans
+├── build/                               ← .class sinh ra khi biên dịch
+└── build.xml                            ← script Ant</pre>
+</div>
+
+<!-- ══════════════════ 02 ══════════════════ -->
+<h2 id="kientruc"><span class="num">02</span>Kiến trúc &amp; sơ đồ class</h2>
+<p class="lead">Phụ thuộc chỉ đi <strong>một chiều từ trên xuống</strong>. Tầng dưới không bao giờ biết đến tầng trên —
+  đây là điều giữ cho code tách bạch và dễ sửa.</p>
+
+<div class="layers">
+
+  <div class="layer l-main">
+    <div class="head">Main <span class="pkg">src/main/Main.java</span></div>
+    <div class="members one">
+      <div class="m"><span class="vis">+</span><span><b>main</b>(String[] args) : void — tạo Controller rồi gọi run()</span></div>
+    </div>
+  </div>
+
+  <div class="arrowdown">│ tạo &amp; khởi chạy<br>▼</div>
+
+  <div class="layer l-ctrl">
+    <div class="head">Controller <span class="pkg">src/controller/Controller.java</span></div>
+    <div class="members">
+      <div class="m"><span class="vis">−</span><span><b>view</b> : View</span></div>
+      <div class="m"><span class="vis">−</span><span><b>service</b> : Service</span></div>
+      <div class="m"><span class="vis">+</span><span><b>run</b>() : void</span></div>
+      <div class="m"><span class="vis">−</span><span><b>showBookList</b>() : void</span></div>
+      <div class="m"><span class="vis">−</span><span><b>addBook</b>() : void</span></div>
+      <div class="m"><span class="vis">−</span><span><b>updateBook</b>() : void</span></div>
+      <div class="m"><span class="vis">−</span><span><b>deleteBook</b>() : void</span></div>
+      <div class="m"><span class="vis">−</span><span><b>searchBook</b>() : void</span></div>
+      <div class="m"><span class="vis">−</span><span><b>showSearchResult</b>(List&lt;Book&gt;) : void</span></div>
+      <div class="m"><span class="vis">−</span><span><b>deleteAuthor</b>() : void</span></div>
+      <div class="m"><span class="vis">−</span><span><b>storeData</b>() : void</span></div>
+      <div class="m"><span class="vis">−</span><span><b>quit</b>() : boolean</span></div>
+      <div class="m"><span class="vis">−</span><span><b>inputUntilValid</b>(String, InputType) : String</span></div>
+      <div class="m"><span class="vis">−</span><span><b>InputType</b> — enum nội bộ</span></div>
+    </div>
+  </div>
+
+  <div class="arrowdown">├──────────────┬──────────────┐<br>▼&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▼</div>
+
+  <div class="row2">
+    <div class="layer l-view">
+      <div class="head">View <span class="pkg">view/View.java</span></div>
+      <div class="members one">
+        <div class="m"><span class="vis">−</span><span><b>scanner</b> : Scanner</span></div>
+        <div class="m"><span class="vis">+</span><span><b>displayMainMenu</b>() : int</span></div>
+        <div class="m"><span class="vis">+</span><span><b>displaySearchMenu</b>() : int</span></div>
+        <div class="m"><span class="vis">−</span><span><b>readChoice</b>() : int</span></div>
+        <div class="m"><span class="vis">+</span><span><b>input</b>(String) : String</span></div>
+        <div class="m"><span class="vis">+</span><span><b>confirm</b>(String) : boolean</span></div>
+        <div class="m"><span class="vis">+</span><span><b>displayMessage</b>(String) : void</span></div>
+        <div class="m"><span class="vis">+</span><span><b>displayBookList</b>(List, List) : void</span></div>
+        <div class="m"><span class="vis">+</span><span><b>displayBookDetail</b>(Book, List) : void</span></div>
+        <div class="m"><span class="vis">+</span><span><b>displayAuthorList</b>(List) : void</span></div>
+        <div class="m"><span class="vis">−</span><span><b>findAuthorName</b>(List, String) : String</span></div>
+      </div>
+    </div>
+
+    <div class="layer l-svc">
+      <div class="head">Service <span class="pkg">service/Service.java</span></div>
+      <div class="members one">
+        <div class="m"><span class="vis">−</span><span><b>repository</b> : Repository</span></div>
+        <div class="m"><span class="vis">−</span><span><b>dataSaved</b> : boolean</span></div>
+        <div class="m"><span class="vis">+</span><span><b>validateNewIsbn</b>(String) : String</span></div>
+        <div class="m"><span class="vis">+</span><span><b>validateTitle</b>(String) : String</span></div>
+        <div class="m"><span class="vis">+</span><span><b>validatePrice</b>(String) : String</span></div>
+        <div class="m"><span class="vis">+</span><span><b>validateAuthorId</b>(String) : String</span></div>
+        <div class="m"><span class="vis">+</span><span><b>getBookList / getAuthorList</b>()</span></div>
+        <div class="m"><span class="vis">+</span><span><b>isBookListEmpty</b>() : boolean</span></div>
+        <div class="m"><span class="vis">+</span><span><b>findBookByIsbn</b>(String) : Book</span></div>
+        <div class="m"><span class="vis">+</span><span><b>searchByBookName</b>(String) : List</span></div>
+        <div class="m"><span class="vis">+</span><span><b>searchByAuthorName</b>(String) : List</span></div>
+        <div class="m"><span class="vis">+</span><span><b>addBook</b>(RequestDTO) : ResponseDTO</span></div>
+        <div class="m"><span class="vis">+</span><span><b>updateBook</b>(RequestDTO) : ResponseDTO</span></div>
+        <div class="m"><span class="vis">+</span><span><b>deleteBook</b>(String) : ResponseDTO</span></div>
+        <div class="m"><span class="vis">+</span><span><b>checkAuthorDeletable</b>(String) : String</span></div>
+        <div class="m"><span class="vis">+</span><span><b>deleteAuthor</b>(String) : ResponseDTO</span></div>
+        <div class="m"><span class="vis">+</span><span><b>storeData</b>() : ResponseDTO</span></div>
+        <div class="m"><span class="vis">+</span><span><b>isDataSaved</b>() : boolean</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrowdown">▼ &nbsp; Service dùng Repository · Validation · Message &nbsp; ▼</div>
+
+  <div class="row3">
+    <div class="layer l-repo">
+      <div class="head">Repository <span class="pkg">repository/</span></div>
+      <div class="members one">
+        <div class="m"><span class="vis">−</span><span><b>bookList</b> : List&lt;Book&gt;</span></div>
+        <div class="m"><span class="vis">−</span><span><b>authorList</b> : List&lt;Author&gt;</span></div>
+        <div class="m"><span class="vis">−</span><span><b>seedAuthors</b>() — 10 tác giả</span></div>
+        <div class="m"><span class="vis">−</span><span><b>seedBooks</b>() — 10 sách</span></div>
+        <div class="m"><span class="vis">+</span><span><b>getAllBooks / getAllAuthors</b>()</span></div>
+        <div class="m"><span class="vis">+</span><span><b>findBookByIsbn</b>(String)</span></div>
+        <div class="m"><span class="vis">+</span><span><b>findAuthorById</b>(String)</span></div>
+        <div class="m"><span class="vis">+</span><span><b>findAuthorByName</b>(String)</span></div>
+        <div class="m"><span class="vis">+</span><span><b>hasBookOfAuthor</b>(String)</span></div>
+        <div class="m"><span class="vis">+</span><span><b>addBook / deleteBook</b>(Book)</span></div>
+        <div class="m"><span class="vis">+</span><span><b>deleteAuthor</b>(Author)</span></div>
+        <div class="m"><span class="vis">+</span><span><b>countBooks / countAuthors</b>()</span></div>
+      </div>
+    </div>
+
+    <div class="layer l-util">
+      <div class="head">Validation <span class="pkg">util/</span></div>
+      <div class="members one">
+        <div class="m"><span class="vis">S</span><span><b>isNotEmpty</b>(String)</span></div>
+        <div class="m"><span class="vis">S</span><span><b>isValidIsbn</b>(String)</span></div>
+        <div class="m"><span class="vis">S</span><span><b>isValidTitle</b>(String)</span></div>
+        <div class="m"><span class="vis">S</span><span><b>isValidPrice</b>(String)</span></div>
+        <div class="m"><span class="vis">S</span><span><b>isValidAuthorIdFormat</b>(String)</span></div>
+        <div class="m"><span class="vis"></span><span><em>toàn method static, không state</em></span></div>
+      </div>
+    </div>
+
+    <div class="layer l-util">
+      <div class="head">Message + DTO <span class="pkg">message/ · dto/</span></div>
+      <div class="members one">
+        <div class="m"><span class="vis">C</span><span><b>Message</b> — ~50 hằng số chuỗi</span></div>
+        <div class="m"><span class="vis"></span><span>MENU_* · PROMPT_* · ERR_* · MSG_*</span></div>
+        <div class="m"><span class="vis">◆</span><span><b>RequestDTO</b> — isbn, title, price, authorID</span></div>
+        <div class="m"><span class="vis"></span><span><em>tất cả là String thô từ bàn phím</em></span></div>
+        <div class="m"><span class="vis">◆</span><span><b>ResponseDTO</b> — success, message</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrowdown">▼ &nbsp; tất cả đều thao tác trên &nbsp; ▼</div>
+
+  <div class="layer l-model">
+    <div class="head">Model <span class="pkg">src/model/Book.java · src/model/Author.java</span></div>
+    <div class="members">
+      <div class="m"><span class="vis">◆</span><span><b>Book</b> — isbn, title, price, authorID</span></div>
+      <div class="m"><span class="vis"></span><span>get* ×4 · setTitle / setPrice / setAuthorID</span></div>
+      <div class="m"><span class="vis">◆</span><span><b>Author</b> — authorID, name</span></div>
+      <div class="m"><span class="vis"></span><span>getAuthorID / getName — <em>bất biến, không setter</em></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="note ok">
+  <b>Quan hệ Book ↔ Author.</b> Book <strong>không</strong> giữ tham chiếu tới đối tượng Author, nó chỉ giữ
+  <code>authorID</code> (khoá ngoại dạng chuỗi). Muốn có tên tác giả phải tra ngược qua
+  <code>Repository.findAuthorById()</code> hoặc <code>View.findAuthorName()</code>. Đây là lý do mọi thao tác
+  thêm/sửa sách đều phải kiểm tra <code>authorID</code> có tồn tại hay không.
+</div>
+
+<!-- ══════════════════ 03 ══════════════════ -->
+<h2 id="trachnhiem"><span class="num">03</span>Phân chia trách nhiệm</h2>
+<p class="lead">Nguyên tắc: mỗi câu hỏi dưới đây chỉ có <em>một</em> class trả lời được.</p>
+<div class="card scroll" style="padding:0">
+<table>
+  <thead><tr><th>Class</th><th>Được phép làm</th><th>Không được làm</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">Main</td><td>Tạo Controller, gọi run()</td><td>Mọi thứ khác</td></tr>
+    <tr><td class="mono">Controller</td>
+        <td>Nhận lựa chọn, quyết định gọi hàm nào, lặp hỏi lại khi nhập sai</td>
+        <td><code>System.out</code>, <code>Scanner</code>, tự lọc/so sánh dữ liệu</td></tr>
+    <tr><td class="mono">View</td>
+        <td><code>System.in</code>, <code>System.out</code>, định dạng dòng in</td>
+        <td>Quyết định nghiệp vụ, truy cập Repository/Service</td></tr>
+    <tr><td class="mono">Service</td>
+        <td>Kiểm tra ràng buộc, tạo/sửa đối tượng, tìm kiếm, giữ cờ <code>dataSaved</code></td>
+        <td>Nhập/xuất màn hình, biết Controller tồn tại</td></tr>
+    <tr><td class="mono">Repository</td>
+        <td>Giữ 2 List, seed dữ liệu, tìm/thêm/xoá bản ghi</td>
+        <td>Kiểm tra hợp lệ, sinh thông điệp</td></tr>
+    <tr><td class="mono">Validation</td>
+        <td>Kiểm tra định dạng chuỗi (rỗng? số dương?)</td>
+        <td>Biết dữ liệu trong kho có gì</td></tr>
+    <tr><td class="mono">Message</td><td>Chứa chuỗi hiển thị</td><td>Bất kỳ logic nào</td></tr>
+    <tr><td class="mono">Book / Author</td><td>Giữ dữ liệu, getter/setter</td><td>Tự kiểm tra, tự in</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ══════════════════ 04 ══════════════════ -->
+<h2 id="dataflow"><span class="num">04</span>Luồng dữ liệu (data flow)</h2>
+<p class="lead">Toàn bộ dữ liệu sống trong RAM suốt phiên chạy. Không đọc file, không ghi file, không CSDL.</p>
+
+<h3>Chiều đi xuống — người dùng nhập, dữ liệu được ghi</h3>
+<div class="card scroll">
+  <div class="pipe">
+    <div class="node n-view"><div class="n-t">Bàn phím</div><div class="n-s">System.in</div></div>
+    <div class="arrow">▶</div>
+    <div class="node n-view"><div class="n-t">View</div><div class="n-s">input()<br>confirm()</div></div>
+    <div class="arrow">▶</div>
+    <div class="node n-ctrl"><div class="n-t">Controller</div><div class="n-s">gói vào<br>RequestDTO</div></div>
+    <div class="arrow">▶</div>
+    <div class="node n-svc"><div class="n-t">Service</div><div class="n-s">validate*()<br>new Book(...)</div></div>
+    <div class="arrow">▶</div>
+    <div class="node n-repo"><div class="n-t">Repository</div><div class="n-s">addBook()<br>deleteBook()</div></div>
+    <div class="arrow">▶</div>
+    <div class="node n-model"><div class="n-t">RAM</div><div class="n-s">ArrayList</div></div>
+  </div>
+</div>
+
+<h3>Chiều đi lên — đọc dữ liệu, hiển thị kết quả</h3>
+<div class="card scroll">
+  <div class="pipe">
+    <div class="node n-model"><div class="n-t">RAM</div><div class="n-s">List&lt;Book&gt;<br>List&lt;Author&gt;</div></div>
+    <div class="arrow">▶</div>
+    <div class="node n-repo"><div class="n-t">Repository</div><div class="n-s">getAllBooks()<br>find*()</div></div>
+    <div class="arrow">▶</div>
+    <div class="node n-svc"><div class="n-t">Service</div><div class="n-s">lọc kết quả<br>ResponseDTO</div></div>
+    <div class="arrow">▶</div>
+    <div class="node n-ctrl"><div class="n-t">Controller</div><div class="n-s">chọn cách<br>hiển thị</div></div>
+    <div class="arrow">▶</div>
+    <div class="node n-view"><div class="n-t">View</div><div class="n-s">displayBookList()<br>displayMessage()</div></div>
+    <div class="arrow">▶</div>
+    <div class="node n-main"><div class="n-t">Màn hình</div><div class="n-s">System.out</div></div>
+  </div>
+</div>
+
+<h3>Hai kiểu dữ liệu chạy qua các tầng</h3>
+<div class="card scroll" style="padding:0">
+<table>
+  <thead><tr><th>Gói</th><th>Chiều</th><th>Nội dung</th><th>Dùng ở</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">RequestDTO</td><td>Controller → Service</td>
+        <td>4 chuỗi thô: isbn, title, price, authorID. Chuỗi rỗng = "giữ nguyên".</td>
+        <td class="mono">addBook, updateBook</td></tr>
+    <tr><td class="mono">ResponseDTO</td><td>Service → Controller</td>
+        <td><code>success</code> + <code>message</code> để View in ra</td>
+        <td class="mono">add / update / delete / storeData</td></tr>
+    <tr><td class="mono">String (null = OK)</td><td>Service → Controller</td>
+        <td>Kết quả kiểm tra: null nghĩa là hợp lệ, khác null là thông điệp lỗi</td>
+        <td class="mono">validate* , checkAuthorDeletable</td></tr>
+    <tr><td class="mono">List&lt;Book&gt;</td><td>Service → Controller → View</td>
+        <td>Tham chiếu tới chính các Book trong kho, không phải bản sao</td>
+        <td class="mono">getBookList, searchBy*</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Vòng đời dữ liệu</h3>
+<ol class="flow">
+  <li><div class="t">Khởi tạo</div>
+      <div class="d"><span class="mono">new Service()</span> → <span class="mono">new Repository()</span> →
+        <span class="mono">seedAuthors()</span> nạp 10 Author, <span class="mono">seedBooks()</span> nạp 10 Book.</div></li>
+  <li><div class="t">Sử dụng</div>
+      <div class="d">Thêm / sửa / xoá thao tác trực tiếp trên 2 ArrayList trong RAM.
+        Mỗi thay đổi đặt <span class="mono">Service.dataSaved = false</span>.</div></li>
+  <li><div class="t">Lưu (menu 7)</div>
+      <div class="d"><span class="mono">storeData()</span> chốt dữ liệu trong bộ nhớ và đặt
+        <span class="mono">dataSaved = true</span>. Không sinh file <span class="mono">book.dat</span> /
+        <span class="mono">author.dat</span> như bản cũ.</div></li>
+  <li><div class="t">Kết thúc</div>
+      <div class="d">Thoát → JVM giải phóng RAM → dữ liệu biến mất. Lần chạy sau lại bắt đầu từ đúng 20 bản ghi hardcode.</div></li>
+</ol>
+
+<div class="note">
+  <b>Hệ quả quan trọng.</b> Dữ liệu <em>không</em> bền vững giữa các lần chạy. Đây là chủ ý:
+  bỏ hoàn toàn <code>FileWriter</code>, <code>PrintWriter</code>, <code>ObjectInputStream</code> và mọi hàm
+  <code>loadFile</code>; chỉ giữ dữ liệu mẫu cố định trong <code>Repository</code> để chạy thử không phụ thuộc file ngoài.
+</div>
+
+<!-- ══════════════════ 05 ══════════════════ -->
+<h2 id="data"><span class="num">05</span>Dữ liệu hardcode</h2>
+<p class="lead">Nằm ở 2 method <code>seedAuthors()</code> và <code>seedBooks()</code> trong
+  <code>repository/Repository.java</code> — toàn bộ trạng thái ban đầu của chương trình.</p>
+
+<h3>authorList — 10 bản ghi</h3>
+<div class="card scroll" style="padding:0">
+<table>
+  <thead><tr><th class="mono">authorID</th><th>name</th><th>Số sách ban đầu</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">A001</td><td>Nguyen Nhat Anh</td><td class="num">2</td></tr>
+    <tr><td class="mono">A002</td><td>To Hoai</td><td class="num">1</td></tr>
+    <tr><td class="mono">A003</td><td>Nam Cao</td><td class="num">1</td></tr>
+    <tr><td class="mono">A004</td><td>J.K. Rowling</td><td class="num">1</td></tr>
+    <tr><td class="mono">A005</td><td>Haruki Murakami</td><td class="num">1</td></tr>
+    <tr><td class="mono">A006</td><td>Dan Brown</td><td class="num">1</td></tr>
+    <tr><td class="mono">A007</td><td>Paulo Coelho</td><td class="num">1</td></tr>
+    <tr><td class="mono">A008</td><td>Stephen King</td><td class="num">1</td></tr>
+    <tr><td class="mono">A009</td><td>Agatha Christie</td><td class="num">1</td></tr>
+    <tr><td class="mono">A010</td><td>Ernest Hemingway</td><td class="num">0</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="lead" style="margin-top:10px"><strong>A010 — Ernest Hemingway</strong> cố tình không có sách nào:
+  đây là bản ghi duy nhất xoá được ở menu 6, dùng để demo nhánh xoá thành công. 9 tác giả còn lại sẽ bị chặn.</p>
+
+<h3>bookList — 10 bản ghi</h3>
+<div class="card scroll" style="padding:0">
+<table>
+  <thead><tr><th class="mono">ISBN</th><th>title</th><th class="mono">price</th><th class="mono">authorID</th><th>→ tên tác giả</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">B001</td><td>Cho Toi Xin Mot Ve Di Tuoi Tho</td><td class="num">75.5</td><td class="mono">A001</td><td>Nguyen Nhat Anh</td></tr>
+    <tr><td class="mono">B002</td><td>Mat Biec</td><td class="num">88.0</td><td class="mono">A001</td><td>Nguyen Nhat Anh</td></tr>
+    <tr><td class="mono">B003</td><td>De Men Phieu Luu Ky</td><td class="num">65.0</td><td class="mono">A002</td><td>To Hoai</td></tr>
+    <tr><td class="mono">B004</td><td>Chi Pheo</td><td class="num">55.0</td><td class="mono">A003</td><td>Nam Cao</td></tr>
+    <tr><td class="mono">B005</td><td>Harry Potter and the Philosopher's Stone</td><td class="num">150.0</td><td class="mono">A004</td><td>J.K. Rowling</td></tr>
+    <tr><td class="mono">B006</td><td>Norwegian Wood</td><td class="num">120.0</td><td class="mono">A005</td><td>Haruki Murakami</td></tr>
+    <tr><td class="mono">B007</td><td>The Da Vinci Code</td><td class="num">135.0</td><td class="mono">A006</td><td>Dan Brown</td></tr>
+    <tr><td class="mono">B008</td><td>The Alchemist</td><td class="num">95.0</td><td class="mono">A007</td><td>Paulo Coelho</td></tr>
+    <tr><td class="mono">B009</td><td>The Shining</td><td class="num">110.0</td><td class="mono">A008</td><td>Stephen King</td></tr>
+    <tr><td class="mono">B010</td><td>Murder on the Orient Express</td><td class="num">105.0</td><td class="mono">A009</td><td>Agatha Christie</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ══════════════════ 06 ══════════════════ -->
+<h2 id="khoidong"><span class="num">06</span>Luồng khởi động</h2>
+<div class="card">
+<ol class="flow">
+  <li><div class="t">JVM gọi <span class="mono">Main.main()</span></div>
+      <div class="d">Không dùng tham số dòng lệnh nào.</div></li>
+  <li><div class="t"><span class="mono">new Controller()</span></div>
+      <div class="d">Khởi tạo field theo thứ tự khai báo: <span class="mono">new View()</span>
+        (kèm <span class="mono">new Scanner(System.in)</span>) rồi <span class="mono">new Service()</span>.</div></li>
+  <li><div class="t">Service khởi tạo <span class="mono">new Repository()</span></div>
+      <div class="d">Constructor Repository chạy <span class="mono">seedAuthors()</span> trước
+        (A001…A010), rồi <span class="mono">seedBooks()</span> (B001…B010) — đúng thứ tự này để mọi
+        <span class="mono">authorID</span> tham chiếu đều hợp lệ.</div></li>
+  <li><div class="t">Service đặt <span class="mono">dataSaved = true</span></div>
+      <div class="d">Chưa có thay đổi nào nên coi như đã "sạch".</div></li>
+  <li><div class="t"><span class="mono">controller.run()</span></div>
+      <div class="d">Vào vòng lặp menu vô hạn — chỉ thoát khi người dùng chọn 8 và xác nhận.</div></li>
+</ol>
+</div>
+
+<!-- ══════════════════ 07 ══════════════════ -->
+<h2 id="menu"><span class="num">07</span>Vòng lặp menu chính</h2>
+<p class="lead"><code>run()</code> là một <code>while(true)</code> bọc quanh <code>switch</code>.
+  Mọi chức năng đều <em>quay về</em> menu sau khi xong.</p>
+
+<div class="card">
+<pre>while (true) {
+    switch (view.displayMainMenu()) {    // View in menu + đọc số
+        case 1 → showBookList()
+        case 2 → addBook()
+        case 3 → updateBook()
+        case 4 → deleteBook()
+        case 5 → searchBook()            // menu con, lặp riêng
+        case 6 → deleteAuthor()
+        case 7 → storeData()
+        case 8 → if (quit()) return;     // lối ra DUY NHẤT
+        default→ Message.ERR_INVALID_CHOICE
+    }
+}</pre>
+</div>
+
+<div class="menu">
+  <div class="mi"><div class="k">CASE 1</div><div class="n">Show the book list</div><div class="f">Service.getBookList()</div></div>
+  <div class="mi"><div class="k">CASE 2</div><div class="n">Add new book</div><div class="f">Service.addBook(RequestDTO)</div></div>
+  <div class="mi"><div class="k">CASE 3</div><div class="n">Update book</div><div class="f">Service.updateBook(RequestDTO)</div></div>
+  <div class="mi"><div class="k">CASE 4</div><div class="n">Delete book</div><div class="f">Service.deleteBook(isbn)</div></div>
+  <div class="mi"><div class="k">CASE 5</div><div class="n">Search book</div><div class="f">Service.searchBy*(keyword)</div></div>
+  <div class="mi"><div class="k">CASE 6</div><div class="n">Delete author</div><div class="f">Service.deleteAuthor(name)</div></div>
+  <div class="mi"><div class="k">CASE 7</div><div class="n">Store data</div><div class="f">Service.storeData()</div></div>
+  <div class="mi"><div class="k">CASE 8</div><div class="n">Others — Quit</div><div class="f">Service.isDataSaved()</div></div>
+</div>
+
+<div class="note">
+  <b>Nhập sai kiểu không làm sập chương trình.</b> <code>View.readChoice()</code> bắt
+  <code>NumberFormatException</code> và trả về <code>-1</code>, rơi vào nhánh <code>default</code>.
+  Gõ chữ, gõ rỗng, gõ ký tự lạ đều an toàn.
+</div>
+
+<!-- ══════════════════ 08 ══════════════════ -->
+<h2 id="chitiet"><span class="num">08</span>Luồng hoạt động chi tiết — từng chức năng</h2>
+
+<!-- 1 -->
+<h3>① Show the book list</h3>
+<div class="card">
+<ol class="flow">
+  <li><div class="t">Controller hỏi <span class="mono">service.isBookListEmpty()</span></div>
+      <div class="branch">
+        <div><span class="cond yes">TRUE →</span> View in <span class="mono">ERR_LIST_EMPTY</span> rồi return.</div>
+        <div><span class="cond no">FALSE →</span> đi tiếp.</div>
+      </div></li>
+  <li><div class="t">Lấy dữ liệu từ Service</div>
+      <div class="d"><span class="mono">service.getBookList()</span> và <span class="mono">service.getAuthorList()</span>
+        — Service chỉ chuyển tiếp từ <span class="mono">Repository.getAll*()</span>.</div></li>
+  <li><div class="t">View in bảng</div>
+      <div class="d">In header rồi lặp từng Book. Với mỗi Book, <span class="mono">findAuthorName()</span> duyệt
+        authorList để lấy tên; không thấy thì in <span class="mono">"Unknown"</span>.</div></li>
+</ol>
+</div>
+
+<!-- 2 -->
+<h3>② Add new book</h3>
+<div class="card">
+<ol class="flow">
+  <li><div class="t">Nhập ISBN — <span class="mono">inputUntilValid(…, NEW_ISBN)</span></div>
+      <div class="d">Controller hỏi, Service trả lời qua <span class="mono">validateNewIsbn()</span>:
+        <span class="mono">Validation.isValidIsbn()</span> lo định dạng,
+        <span class="mono">Repository.findBookByIsbn()</span> lo trùng lặp.</div>
+      <div class="branch">
+        <div><span class="cond no">rỗng →</span> "ISBN cannot be empty." · hỏi lại</div>
+        <div><span class="cond no">đã tồn tại →</span> "This ISBN already exists in the store." · hỏi lại</div>
+        <div><span class="cond yes">null (hợp lệ) →</span> nhận giá trị</div>
+      </div>
+      <div class="d">Kiểm tra trùng dùng <span class="mono">equalsIgnoreCase</span>, nên <span class="mono">b001</span>
+        bị coi là trùng <span class="mono">B001</span>.</div></li>
+  <li><div class="t">Nhập title — lặp tới khi không rỗng</div>
+      <div class="d">Chuỗi đã <span class="mono">trim()</span> sẵn trong <span class="mono">View.input()</span>.</div></li>
+  <li><div class="t">Nhập price — lặp tới khi là số dương</div>
+      <div class="d"><span class="mono">Validation.isValidPrice()</span> vừa bắt
+        <span class="mono">NumberFormatException</span> vừa kiểm tra <span class="mono">&gt; 0</span> trong một hàm.</div></li>
+  <li><div class="t">In danh sách tác giả rồi nhập authorID — lặp tới khi tồn tại</div>
+      <div class="d">Service chuẩn hoá <span class="mono">.toUpperCase()</span> khi tạo Book, nên gõ
+        <span class="mono">a001</span> vẫn nhận.</div></li>
+  <li><div class="t">Gói 4 giá trị vào <span class="mono">RequestDTO</span> → <span class="mono">service.addBook()</span></div>
+      <div class="d">Service <span class="mono">new Book(...)</span>, gọi <span class="mono">repository.addBook()</span>,
+        đặt <span class="mono">dataSaved = false</span>, trả <span class="mono">ResponseDTO(true, MSG_ADD_SUCCESS)</span>.</div></li>
+  <li><div class="t">Controller đưa <span class="mono">response.getMessage()</span> cho View in ra</div></li>
+</ol>
+</div>
+<div class="note ok"><b>Đặc điểm:</b> hàm này không có đường thoát giữa chừng. Đã vào là phải nhập đủ 4 trường
+  hợp lệ mới ra được menu.</div>
+
+<!-- 3 -->
+<h3>③ Update book</h3>
+<div class="card">
+<ol class="flow">
+  <li><div class="t">Nhập ISBN cần sửa (hỏi 1 lần)</div>
+      <div class="branch"><div><span class="cond no">service.findBookByIsbn() == null →</span>
+        "Book not found." · return ngay về menu.</div></div></li>
+  <li><div class="t">View in thông tin hiện tại</div>
+      <div class="d"><span class="mono">displayBookDetail(book, authorList)</span> — 4 dòng ISBN/Title/Price/AuthorID.</div></li>
+  <li><div class="t">Nhập title mới — bỏ trống để giữ nguyên</div>
+      <div class="d">Controller không kiểm tra gì; Service chỉ <span class="mono">setTitle()</span> khi
+        <span class="mono">Validation.isNotEmpty()</span> đúng.</div></li>
+  <li><div class="t">Nhập price mới — bỏ trống để giữ nguyên</div>
+      <div class="branch">
+        <div><span class="cond yes">hợp lệ →</span> Service gọi <span class="mono">book.setPrice()</span></div>
+        <div><span class="cond no">sai →</span> Controller in "Invalid price, keeping old price." rồi
+          <em>đổi giá trị thành chuỗi rỗng</em> để Service bỏ qua — <strong>không hỏi lại</strong></div>
+      </div></li>
+  <li><div class="t">Nhập authorID mới — bỏ trống để giữ nguyên</div>
+      <div class="branch">
+        <div><span class="cond yes">tồn tại →</span> <span class="mono">book.setAuthorID()</span></div>
+        <div><span class="cond no">không tồn tại →</span> "…keeping old author." · bỏ qua, không hỏi lại</div>
+      </div></li>
+  <li><div class="t"><span class="mono">service.updateBook(new RequestDTO(...))</span></div>
+      <div class="d">Sửa trực tiếp trên đối tượng trong List (tham chiếu) nên không cần gán lại vào List.
+        Đặt <span class="mono">dataSaved = false</span>, trả về MSG_UPDATE_SUCCESS.</div></li>
+</ol>
+</div>
+<div class="note"><b>Khác biệt với Add:</b> Add <em>lặp lại</em> khi nhập sai; Update <em>bỏ qua</em> giá trị sai
+  và giữ giá trị cũ. Đây là chủ ý — tránh nhốt người dùng trong vòng lặp khi họ chỉ muốn sửa 1 trường.</div>
+
+<!-- 4 -->
+<h3>④ Delete book</h3>
+<div class="card">
+<ol class="flow">
+  <li><div class="t">Nhập ISBN</div>
+      <div class="branch"><div><span class="cond no">không tìm thấy →</span> "Book not found." · return</div></div></li>
+  <li><div class="t">View in chi tiết sách để người dùng đối chiếu</div></li>
+  <li><div class="t">Hỏi xác nhận <span class="mono">view.confirm(CONFIRM_DELETE_BOOK)</span></div>
+      <div class="branch">
+        <div><span class="cond no">N →</span> "Delete cancelled." · return, List không đổi</div>
+        <div><span class="cond yes">Y →</span> đi tiếp</div>
+        <div><span class="cond">khác Y/N →</span> "Please enter Y or N." · hỏi lại (vòng lặp bên trong View)</div>
+      </div></li>
+  <li><div class="t"><span class="mono">service.deleteBook(isbn)</span></div>
+      <div class="d">Service tìm lại Book rồi gọi <span class="mono">repository.deleteBook(book)</span> —
+        xoá theo tham chiếu đối tượng, không cần index. Đặt <span class="mono">dataSaved = false</span>.</div></li>
+  <li><div class="t">View in "Delete book successfully!"</div></li>
+</ol>
+</div>
+
+<!-- 5 -->
+<h3>⑤ Search book (có menu con)</h3>
+<div class="card">
+<ol class="flow">
+  <li><div class="t">Vào vòng lặp menu con riêng</div>
+      <div class="d"><span class="mono">view.displaySearchMenu()</span> → 1 = theo tên sách, 2 = theo tên tác giả,
+        3 = quay lại. Chọn sai → "Invalid choice" và hỏi lại, <strong>không</strong> văng về menu chính.</div></li>
+  <li><div class="t">Nhánh 1 — <span class="mono">service.searchByBookName(keyword)</span></div>
+      <div class="d">Từ khoá <span class="mono">.trim().toLowerCase()</span> → duyệt bookList, giữ Book có
+        <span class="mono">title.toLowerCase().contains(keyword)</span>. Tìm kiếm <em>gần đúng</em>,
+        không phân biệt hoa thường.</div></li>
+  <li><div class="t">Nhánh 2 — <span class="mono">service.searchByAuthorName(keyword)</span></div>
+      <div class="d">Với mỗi Book: tra Author qua <span class="mono">repository.findAuthorById(book.getAuthorID())</span>,
+        rồi so <span class="mono">author.getName().toLowerCase().contains(keyword)</span>.
+        Đây là chỗ duy nhất phải "join" 2 List với nhau.</div></li>
+  <li><div class="t">Controller gọi <span class="mono">showSearchResult(result)</span></div>
+      <div class="branch">
+        <div><span class="cond no">rỗng →</span> "No book found."</div>
+        <div><span class="cond yes">có →</span> <span class="mono">view.displayBookList(result, authorList)</span></div>
+      </div>
+      <div class="d">Lưu ý: <span class="mono">result</span> chứa <em>tham chiếu</em> tới cùng đối tượng Book
+        trong kho, không phải bản sao.</div></li>
+  <li><div class="t">Quay lại menu con → chọn 3 để về menu chính</div></li>
+</ol>
+</div>
+<div class="note"><b>Cạm bẫy nhỏ:</b> nhập từ khoá rỗng thì <code>contains("")</code> luôn đúng ⇒ trả về
+  <em>toàn bộ</em> danh sách. Hành vi này hợp lệ với đề bài nhưng nên biết khi demo.</div>
+
+<!-- 6 -->
+<h3>⑥ Delete author</h3>
+<div class="card">
+<ol class="flow">
+  <li><div class="t">View in toàn bộ danh sách tác giả</div></li>
+  <li><div class="t">Nhập <strong>tên</strong> tác giả (không phải ID)</div>
+      <div class="d"><span class="mono">Repository.findAuthorByName()</span> so khớp <em>chính xác cả chuỗi</em>
+        bằng <span class="mono">equalsIgnoreCase(name.trim())</span> — gõ thiếu chữ là không ra.</div></li>
+  <li><div class="t"><span class="mono">service.checkAuthorDeletable(name)</span> — gộp 2 kiểm tra</div>
+      <div class="branch">
+        <div><span class="cond no">không tìm thấy →</span> "Author not found." · return</div>
+        <div><span class="cond no">còn sách →</span> "This author has a book in the store, you cannot delete this author" · return</div>
+        <div><span class="cond yes">null →</span> xoá được, đi tiếp</div>
+      </div>
+      <div class="d">Bước bảo vệ toàn vẹn dữ liệu: nếu xoá tác giả còn sách, các Book đó sẽ có
+        <span class="mono">authorID</span> mồ côi và hiển thị "Unknown".</div></li>
+  <li><div class="t">Hỏi xác nhận Y/N</div>
+      <div class="branch"><div><span class="cond no">N →</span> "Delete cancelled." · return</div></div></li>
+  <li><div class="t"><span class="mono">service.deleteAuthor(name)</span></div>
+      <div class="d">Service kiểm tra lại một lần nữa (phòng thủ) rồi gọi
+        <span class="mono">repository.deleteAuthor()</span>, đặt <span class="mono">dataSaved = false</span>.</div></li>
+</ol>
+</div>
+<div class="note ok"><b>Thử nhanh:</b> với dữ liệu mẫu, chỉ <code>Ernest Hemingway</code> (A010) xoá được.
+  9 tác giả còn lại đều bị chặn ở bước 3.</div>
+
+<!-- 7 -->
+<h3>⑦ Store data</h3>
+<div class="card">
+<ol class="flow">
+  <li><div class="t"><span class="mono">service.storeData()</span> đặt <span class="mono">dataSaved = true</span></div>
+      <div class="d">Chốt trạng thái: mọi thay đổi từ đầu phiên coi như đã được ghi nhận.</div></li>
+  <li><div class="t">Trả ResponseDTO kèm số lượng bản ghi</div>
+      <div class="d">Lấy từ <span class="mono">repository.countBooks()</span> và
+        <span class="mono">countAuthors()</span> →
+        <span class="mono">"Store data successfully! (N book(s), M author(s))"</span></div></li>
+</ol>
+</div>
+<div class="note"><b>Đã thay đổi so với bản gốc.</b> Bản cũ ghi ra <code>book.dat</code> và <code>author.dat</code>
+  bằng <code>PrintWriter</code>/<code>FileWriter</code>. Bản hiện tại không còn bất kỳ import
+  <code>java.io.*</code> nào — chức năng chỉ còn ý nghĩa "chốt dữ liệu trong bộ nhớ".</div>
+
+<!-- 8 -->
+<h3>⑧ Others — Quit</h3>
+<div class="card">
+<ol class="flow">
+  <li><div class="t">Controller hỏi <span class="mono">service.isDataSaved()</span></div>
+      <div class="branch">
+        <div><span class="cond yes">true →</span> thoát luôn, không hỏi gì</div>
+        <div><span class="cond no">false →</span> hỏi "Data has not been stored. Do you still want to quit? (Y/N): "</div>
+      </div></li>
+  <li><div class="t">Người dùng trả lời N</div>
+      <div class="d"><span class="mono">quit()</span> trả <span class="mono">false</span> →
+        <span class="mono">run()</span> <strong>không</strong> return → quay lại menu chính để người dùng kịp bấm 7.</div></li>
+  <li><div class="t">Y (hoặc đã lưu)</div>
+      <div class="d">In "Exiting program. Goodbye!" → trả <span class="mono">true</span> →
+        <span class="mono">run()</span> return → <span class="mono">main()</span> kết thúc → JVM tắt.</div></li>
+</ol>
+</div>
+
+<!-- ══════════════════ 09 ══════════════════ -->
+<h2 id="validate"><span class="num">09</span>Bảng tổng hợp validation</h2>
+<div class="card scroll" style="padding:0">
+<table>
+  <thead><tr><th>Trường</th><th>Ràng buộc</th><th>Khi sai</th><th>Ai kiểm tra</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">isbn</td><td>không rỗng · không trùng (bỏ qua hoa thường)</td>
+        <td>Add: hỏi lại vô hạn</td><td class="mono">Service.validateNewIsbn<br>→ Validation + Repository</td></tr>
+    <tr><td class="mono">title</td><td>không rỗng sau trim</td>
+        <td>Add: hỏi lại · Update: bỏ trống = giữ nguyên</td><td class="mono">Service.validateTitle<br>→ Validation.isValidTitle</td></tr>
+    <tr><td class="mono">price</td><td>parse được double · &gt; 0</td>
+        <td>Add: hỏi lại · Update: giữ giá cũ</td><td class="mono">Service.validatePrice<br>→ Validation.isValidPrice</td></tr>
+    <tr><td class="mono">authorID</td><td>phải tồn tại trong authorList</td>
+        <td>Add: hỏi lại · Update: giữ tác giả cũ</td><td class="mono">Service.validateAuthorId<br>→ Repository.findAuthorById</td></tr>
+    <tr><td class="mono">choice</td><td>là số nguyên</td>
+        <td>trả <span class="mono">-1</span> → nhánh default</td><td class="mono">View.readChoice</td></tr>
+    <tr><td class="mono">Y/N</td><td>chỉ nhận Y hoặc N (bỏ qua hoa thường)</td>
+        <td>"Please enter Y or N." · hỏi lại</td><td class="mono">View.confirm</td></tr>
+    <tr><td>xoá tác giả</td><td>tác giả tồn tại và không còn sách nào</td>
+        <td>chặn, in cảnh báo, về menu</td><td class="mono">Service.checkAuthorDeletable<br>→ Repository.hasBookOfAuthor</td></tr>
+  </tbody>
+</table>
+</div>
+
+<footer>
+  <strong>J1.L.P0009 — HKT Book Store Management.</strong>
+  9 class trong 9 package: <span class="mono">main · controller · view · service · repository · model · dto · util · message</span>.
+  Toàn bộ dữ liệu cố định trong <span class="mono">Repository.seedAuthors()</span> và
+  <span class="mono">Repository.seedBooks()</span>; chương trình không đọc hay ghi bất kỳ file nào.
+</footer>
+
+</div>
+</body>
+</html>
